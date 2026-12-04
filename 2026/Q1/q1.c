@@ -1,75 +1,46 @@
 
-
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#define MAX_LEN 1000
 
-int comp(const void* a, const void* b) {
-    const int *x = *(const int * const *)a;
-    const int *y = *(const int * const *)b;
-
-    return (x[1] != y[1]) ? (y[1] > x[1]) - (y[1] < x[1]) : (x[0] > y[0]) - (x[0] < y[0]);
-}
-
-void solution(char* word, int size, int word_length) {
-
-    int** letter_freq = (int**) malloc(125 * sizeof(int*));
-
-    for (int i = 0; i < 125; i++) {
-        letter_freq[i] = (int*) malloc(2 * sizeof(int));
-        letter_freq[i][0] = i;
-        letter_freq[i][1] = 0;
-    }
-
-    for (int i = 0; i < word_length; i++) {
-        int current_char = (int) word[i];
-        if (current_char == 32) {
-            continue;
-        }
-        letter_freq[current_char][1]++;
-    }
-
-    qsort(letter_freq, 125, sizeof(int*), comp);
-
-    for (int i = 0; i < word_length; i++) {
-        int current_char = word[i];
-        if (current_char == 32) {
-            continue;
-        }
-        for (int j = 0; j < 125; j++) {
-            if (j >= size) {
-                word[i] = (char) letter_freq[0][0]; 
-                break;
-            }
-            if (letter_freq[j][0] == current_char) {
-                break;
-            }
-        }
-    }
+int comp(const void *a, const void *b) {
+    const int *x = a, *y = b;
+    if (x[1] != y[1]) return y[1] - x[1];
+    return x[0] - y[0];                 
 }
 
 int main(void) {
-    int size;
-    printf("How many words: ");
-    if (scanf("%d", &size) != 1) return 1;
-   
-    printf("How many letters can be used: ");
-    if (scanf("%d", &size) != 1) return 1;
+    int n, k;
+    scanf("%d %d", &n, &k);
 
-    printf("What are the words: ");
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF);
+    static char w[1000][101];
 
-    char *word = malloc(MAX_LEN + 1);
-    if (!word || !fgets(word, MAX_LEN + 1, stdin)) return 1;
-    word[strcspn(word, "\n")] = '\0';
-    int word_length = (int)strlen(word);
+    int freq[256][2] = {0};
 
-    solution(word, size, word_length);
+    for (int i = 0; i < 256; i++) {
+        freq[i][0] = i;
+    }
 
-    puts(word);
-    free(word);
+    for (int i = 0; i < n; i++) {
+        scanf("%100s", w[i]);
+        for (char *p = w[i]; *p; p++) {
+            freq[(unsigned char)*p][1]++;
+        }
+    }
+
+    qsort(freq, 256, sizeof freq[0], comp);
+
+    int keep[256] = {0};
+    for (int j = 0; j < k && j < 256; j++) {
+        keep[freq[j][0]] = 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        for (char *p = w[i]; *p; p++) {
+            if (!keep[(unsigned char)*p]) {
+                *p = freq[0][0];
+            }
+        }
+        printf("%s%c", w[i], i + 1 < n ? ' ' : '\n');
+    }
     return 0;
 }
-
