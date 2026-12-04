@@ -1,0 +1,11 @@
+
+# ignore everything
+*
+# but keep files that have an extension
+!*.*
+# and keep descending into directories
+!*/
+# re-allow extensionless files you do want tracked
+!Makefile
+!README
+
